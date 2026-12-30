@@ -236,8 +236,21 @@ function setCur(id){cur=id;S.stars=+(me()?.stars)||0;savePlayers();save()}
 let soundOn=true;try{soundOn=localStorage.getItem('sakuranbo-sound')!=='off'}catch(e){}
 let AC=null;
 function tone(f,t0,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+0.05)}
-function sfx(kind){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+0.02;
+/* sounds are made as small WAV files and played with an audio element: this works on more phones than Web Audio alone */
+function wav(parts){
+  const sr=22050,len=Math.ceil(sr*(Math.max(...parts.map(q=>q[1]+q[2]))+0.05)),d=new Float32Array(len);
+  for(const [f,st,du,ty,v] of parts){const s0=Math.floor(st*sr),n=Math.floor(du*sr);for(let i=0;i<n&&s0+i<len;i++){const t=i/sr,ph=f*t;const w=ty==='sine'?Math.sin(2*Math.PI*ph):ty==='square'?(Math.sin(2*Math.PI*ph)>=0?1:-1):2*(ph-Math.floor(ph+0.5));d[s0+i]+=w*v*Math.min(1,i/(0.008*sr))*Math.exp(-2.5*t/du)}}
+  const buf=new ArrayBuffer(44+len*2),dv=new DataView(buf),W=(o,x)=>{for(let i=0;i<x.length;i++)dv.setUint8(o+i,x.charCodeAt(i))};
+  W(0,'RIFF');dv.setUint32(4,36+len*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+const SND={};
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+try{SND.ok=new Audio(wav([[1319,0,0.35,'sine',0.55],[1047,0.22,0.6,'sine',0.55]]));SND.ng=new Audio(wav([[150,0,0.6,'square',0.22],[155,0,0.6,'saw',0.14]]));SND.ok.preload='auto';SND.ng.preload='auto'}catch(e){}
+function sfxWeb(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+0.02;
   if(kind==='ok'){tone(1319,t,0.3,'sine',0.3);tone(1047,t+0.2,0.5,'sine',0.3)}else{tone(150,t,0.5,'square',0.1);tone(155,t,0.5,'sawtooth',0.06)}}catch(e){}}
+function sfx(kind){if(!soundOn)return;const a=SND[kind];if(!a)return sfxWeb(kind);try{a.pause();a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>sfxWeb(kind))}catch(e){sfxWeb(kind)}}
 const sndLabel=()=>soundOn?'おと あり':'おと なし';
 function paintSnd(){document.querySelectorAll('.snd').forEach(b=>{b.textContent=sndLabel();b.setAttribute('aria-pressed',String(soundOn))})}
 function toggleSnd(){soundOn=!soundOn;try{localStorage.setItem('sakuranbo-sound',soundOn?'on':'off')}catch(e){}paintSnd();if(soundOn)sfx('ok')}
