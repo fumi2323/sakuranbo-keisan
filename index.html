@@ -17,13 +17,15 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 header{background:var(--cherry);color:#fff;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,4vw,env(safe-area-inset-right,0px)) 10px max(16px,4vw,env(safe-area-inset-left,0px))}
 header h1{margin:0;font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.05;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #back{background:#fff;color:var(--cherry);border:0;border-radius:999px;padding:0 18px;min-height:44px;font-weight:900;white-space:nowrap;flex:none}
 #back[hidden]{display:none}
+.snd{background:transparent;border:2px solid #fff;color:#fff;border-radius:999px;min-height:44px;padding:0 12px;font-weight:900;white-space:nowrap;flex:none}
+.title .snd{min-height:48px;padding:0 20px;font-size:18px;margin-top:4px}
 #star{font-weight:900;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;margin-inline-start:auto}
 @media(max-width:400px){.tf{--g:5px;padding:6px}.frames{gap:8px}}
 @media(max-width:560px){header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#star{font-size:19px}}
@@ -120,7 +122,7 @@ header[hidden]{display:none}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .figs.one{grid-template-columns:repeat(2,minmax(0,150px));justify-content:center;margin:0 0 20px}
 .figs div{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:10px 12px;text-align:center}
-.figs small{display:block;color:var(--soft);font-weight:700;font-size:14px}
+.figs small{display:block;color:var(--soft);font-weight:700;font-size:14px;line-height:1.3}
 .figs b{font-size:clamp(24px,4.5vw,34px);font-weight:900;color:var(--cherry);line-height:1.2}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day{background:var(--hole);border-radius:14px;text-align:center;padding:6px 2px;display:grid;line-height:1.2}
@@ -128,8 +130,8 @@ header[hidden]{display:none}
 .day.on{background:var(--cherry);color:#fff}.day.on small{color:#ffe1e5}
 .day.today{outline:3px solid var(--accent);outline-offset:1px}
 .recs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.recs li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;background:var(--panel);border:3px solid var(--line);border-radius:16px;align-items:baseline}
-.recs .t{font-weight:900;color:var(--soft)}.recs .m{font-weight:900;font-size:19px}.recs .d{font-weight:900;color:var(--cherry);text-align:end;white-space:nowrap}
+.recs li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 14px;background:var(--panel);border:3px solid var(--line);border-radius:16px;align-items:baseline}
+.recs .t{font-weight:900;color:var(--soft)}.recs .m{font-weight:900;font-size:19px}.recs .d{grid-column:2;font-weight:900;color:var(--cherry)}
 .recs .a{grid-column:2/-1;color:var(--soft);font-size:15px}
 .empty{font-size:20px;font-weight:700;color:var(--soft);margin:24px 0}
 .del{margin-top:24px;align-items:center}.del span{font-size:20px;font-weight:900}
@@ -137,7 +139,7 @@ header[hidden]{display:none}
 </style>
 </head>
 <body>
-<header><button id="back" hidden>もどる</button><h1>さくらんぼ けいさん</h1><div id="star" aria-label="ほしの かず">★ 0</div></header>
+<header><button id="back" hidden>もどる</button><h1>さくらんぼ けいさん</h1><div id="star" aria-label="ほしの かず">★ 0</div><button class="snd" id="snd" aria-pressed="true">おと あり</button></header>
 <main id="app"><p class="wrap">よみこみちゅう…</p></main>
 <script>
 {
@@ -229,6 +231,14 @@ function savePlayers(){keepLocal();cloudPlayers()}
 function paint(){const x=me();$('#star').textContent=(x?x.name+'　':'')+'★ '+S.stars}
 function save(){const x=me();if(x){x.stars=S.stars;savePlayers()}paint()}
 function setCur(id){cur=id;S.stars=+(me()?.stars)||0;savePlayers();save()}
+let soundOn=true;try{soundOn=localStorage.getItem('sakuranbo-sound')!=='off'}catch(e){}
+let AC=null;
+function tone(f,t0,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+0.05)}
+function sfx(kind){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+0.02;
+  if(kind==='ok'){tone(1319,t,0.3,'sine',0.3);tone(1047,t+0.2,0.5,'sine',0.3)}else{tone(150,t,0.5,'square',0.1);tone(155,t,0.5,'sawtooth',0.06)}}catch(e){}}
+const sndLabel=()=>soundOn?'おと あり':'おと なし';
+function paintSnd(){document.querySelectorAll('.snd').forEach(b=>{b.textContent=sndLabel();b.setAttribute('aria-pressed',String(soundOn))})}
+function toggleSnd(){soundOn=!soundOn;try{localStorage.setItem('sakuranbo-sound',soundOn?'on':'off')}catch(e){}paintSnd();if(soundOn)sfx('ok')}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 
 let LOG=[];
@@ -268,7 +278,7 @@ function title(){
   const today=x?LOG.filter(r=>r.pid===cur&&r.day===dayKey(new Date())).length:0;
   const who=players.length?`<p class="lead">だれが あそぶ？</p><div class="who">${players.map(q=>`<button class="pl${q.id===cur?' on':''}" data-p="${esc(q.id)}" aria-pressed="${q.id===cur}">${esc(q.name)}</button>`).join('')}${ask?'':'<button class="pl add" id="addp">＋ ふやす</button>'}</div>`:'';
   const form=ask?`<form class="pf" id="pf"><label for="pname">${players.length?'あたらしい なまえ':'なまえを いれてね'}</label><div class="pfr"><input id="pname" maxlength="10" autocomplete="off" enterkeyhint="done" value="${esc(draft)}"><button class="big w" type="submit">きめる</button></div>${players.length?'<button type="button" class="lnk" id="cancelp">やめる</button>':''}</form>`:'';
-  const go=x&&!ask?`<p>${esc(x.name)}　${today?`きょうは ${today}かい やったよ`:'きょうも がんばろう'}　★ ${S.stars}</p><div class="row"><button class="big w" id="startb">はじめる</button><button class="big2 w2" id="logb">きろく</button></div>`:'';
+  const go=x&&!ask?`<p>${esc(x.name)}　${today?`きょうは ${today}かい やったよ`:'きょうも がんばろう'}　★ ${S.stars}</p><div class="row"><button class="big w" id="startb">はじめる</button><button class="big2 w2" id="logb">きろく</button></div><button class="snd" aria-pressed="${soundOn}">${sndLabel()}</button>`:'';
   app.innerHTML=`<section class="title"><div class="tart">${art}</div><h2>さくらんぼ<br>けいさん</h2>${who}${form}${go}</section>`;
 }
 function menu(){
@@ -293,12 +303,12 @@ function render(){
 function pick(v,b){
   const st=P.steps[step];
   if(v===st.ans){
-    step++;
+    sfx('ok');step++;
     if(step>=P.steps.length){round.times.push(tStop());round.n++;S.stars++;save();saveRound();note=['せいかい！','やったね！','すごい！','ばっちり！'][R(0,3)]+'  ★ +1'}
     else note=['そう！','いいね！','せいかい！'][R(0,2)];
     render();
   }else{
-    round.miss++;saveRound();
+    sfx('ng');round.miss++;saveRound();
     b.disabled=true;b.classList.add('no');
     $('#msg').textContent='おしい！ もう いちど みてみよう';
     const vis=$('#vis');vis.classList.remove('hint');void vis.offsetWidth;vis.classList.add('hint');
@@ -342,6 +352,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.m)return play(b.dataset.m);
   if(b.dataset.o){opt[MODES[mode].tg.key]=+b.dataset.o;return play(mode)}
   if(b.dataset.v!=null)return pick(+b.dataset.v,b);
+  if(b.classList.contains('snd'))return toggleSnd();
   if(b.dataset.p){setCur(b.dataset.p);return title()}
   if(b.dataset.lp)return logView(false,b.dataset.lp);
   const id=b.id;
@@ -359,6 +370,7 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('input',e=>{if(e.target.id==='pname')draft=e.target.value});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='pf')addPlayer($('#pname').value)});
+$('#snd').addEventListener('click',toggleSnd);paintSnd();
 $('#back').addEventListener('click',()=>{clock.on=false;clock.t=null;view==='menu'?title():menu()});
 
 function start(d){
