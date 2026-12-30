@@ -1,5 +1,5 @@
 // オフラインでも開けるように、このアプリ自身のファイルだけを保存します。外部への通信はしません。
-const CACHE = 'sakuranbo-v6';
+const CACHE = 'sakuranbo-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
