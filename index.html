@@ -66,11 +66,12 @@ header h1{margin:0;font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.
 .tf .c-h{background:transparent;border:3px dashed var(--accent)}
 .tf .c-rh{background:var(--cherry);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent)}
 .tf .c-bh{background:var(--blue);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent)}
-.tf .c-ra{background:var(--cherry);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent)}
-.tf .c-rb{background:var(--cherry);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--orange)}
-.tf .c-ba{background:var(--blue);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent)}
-.tf .c-bb{background:var(--blue);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--orange)}
+.tf .c-ra{background:var(--cherry);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.tf .c-rb{background:var(--cherry);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--orange)}
+.tf .c-ba{background:var(--blue);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.tf .c-bb{background:var(--blue);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--orange)}
 .tf.dim{opacity:.35}
+.tf.ga{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.tf.gb{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
 .frames{position:relative}
 .frames.join{column-gap:24px}
 .frames.join::after{content:"+";position:absolute;left:50%;top:calc(50% - 14px);transform:translate(-50%,-50%);font-size:30px;font-weight:900;color:var(--ink)}
@@ -210,10 +211,10 @@ function genTasu(){
         f=frame(ten(j=>j<a?'r':'h'),a)+frame(ten(j=>j<b?'b':'e'),b,'dim');
         c=`${a} と <b class="ga">あと ？</b> で 10`;
       }else if(i===1){
-        f=frame(ten(j=>j<a?'r':'h'),a,'dim')+frame(ten(j=>j<k?'ba':j<b?'bb':'e'),b);
+        f=frame(ten(j=>j<a?'r':'h'),a)+frame(ten(j=>j<k?'ba':j<b?'bb':'e'),b);
         c=`<b class="ga">${k}</b> は 10の ほうへ。 のこりは <b class="gb">？</b>`;
       }else{
-        f=frame(ten(j=>j<a?'r':'ba'),10,'',"ga")+frame(ten(j=>j<r?'bb':'e'),r,'',"gb");
+        f=frame(ten(j=>j<a?'r':'b'),10,'ga','ga')+frame(ten(j=>j<r?'b':'e'),r,'gb','gb');
         c=`<b class="ga">10</b> と <b class="gb">${r}</b> で ${i>=3?s:'？'}`;
       }
       return `<div class="frames${i>=2?' join':''}">${f}</div>${cap(c)}${eq([a,'+',b,'=',i>=3?s:null],i>=1?2:null,k,i>=2?r:null,'eq','ga','gb')}`}};
@@ -228,13 +229,13 @@ function genHiku(){
     draw(i){
       let f,c;
       if(i===0){
-        f=frame(ten(()=>'ra'),10,'',"ga")+frame(ten(j=>j<o?'rb':'e'),'？','',"gb");
+        f=frame(ten(()=>'r'),10,'ga','ga')+frame(ten(j=>j<o?'r':'e'),'？','gb','gb');
         c=`${m} を <b class="ga">10</b> と <b class="gb">？</b> に わける`;
       }else if(i===1){
-        f=frame(ten(j=>j<b?'x':'ra'),'10','',"ga")+frame(ten(j=>j<o?'r':'e'),o,'dim');
+        f=frame(ten(j=>j<b?'x':'r'),'10','ga','ga')+frame(ten(j=>j<o?'r':'e'),o,'dim');
         c=`<b class="ga">10</b> から ${b} を とると <b class="ga">？</b>`;
       }else{
-        f=frame(ten(j=>j<b?'x':'ra'),d,'',"ga")+frame(ten(j=>j<o?'rb':'e'),o,'',"gb");
+        f=frame(ten(j=>j<b?'x':'r'),d,'ga','ga')+frame(ten(j=>j<o?'r':'e'),o,'gb','gb');
         c=`<b class="ga">${d}</b> と <b class="gb">${o}</b> で ${i>=3?s:'？'}`;
       }
       return `<div class="frames${i>=2?' join':''}">${f}</div>${cap(c)}${eq([m,'−',b,'=',i>=3?s:null],0,10,i>=1?o:null,'eq','ga','gb')}`}};
